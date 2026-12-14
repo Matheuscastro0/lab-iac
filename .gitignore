@@ -4,5 +4,5 @@
 *.tfstate.backup
 *.tfvars
 
-# Arquivos temporarios do Ansible
+# Arquivos temporários do Ansible
 *.retry

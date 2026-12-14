@@ -1,0 +1,34 @@
+name: Pipeline de Validacao IaC
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validar-infraestrutura:
+    name: Lint e Validação de Sintaxe
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Verificar formatação Terraform (fmt)
+        run: terraform fmt -check
+
+      - name: Inicializar e validar Terraform
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+      - name: Instalar Ansible e Ansible-Lint
+        run: |
+          pip install ansible ansible-lint
+
+      - name: Validar sintaxe do Playbook Ansible
+        run: ansible-playbook --syntax-check configurar_web.yml
