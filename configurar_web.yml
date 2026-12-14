@@ -1,0 +1,30 @@
+---
+- name: Configurar Servidor Web Padronizado
+  hosts: webservers
+  become: yes
+
+  tasks:
+    - name: Atualizar cache do apt e instalar Nginx
+      apt:
+        name: nginx
+        state: present
+        update_cache: yes
+
+    - name: Publicar página HTML customizada
+      copy:
+        content: |
+          <!DOCTYPE html>
+          <html>
+          <head><title>Lab IaC 2</title></head>
+          <body style="font-family: sans-serif; text-align: center; margin-top: 50px;">
+            <h1>Infraestrutura sempre Provisionada via Terraform e Configurada via Ansible!</h1>
+            <p>Ambiente padronizado e automatizado com sucesso.</p>
+          </body>
+          </html>
+        dest: /var/www/html/index.html
+        mode: '0644'
+
+    - name: Garantir que o serviço Nginx esteja iniciado
+      service:
+        name: nginx
+        state: started

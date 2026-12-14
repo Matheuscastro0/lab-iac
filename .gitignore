@@ -1,0 +1,8 @@
+# Arquivos locais do Terraform
+.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfvars
+
+# Arquivos temporarios do Ansible
+*.retry
