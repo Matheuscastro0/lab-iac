@@ -19,16 +19,25 @@ jobs:
         uses: hashicorp/setup-terraform@v3
 
       - name: Verificar formatação Terraform (fmt)
-        run: terraform fmt -check
+        run: terraform fmt -check -recursive
 
-      - name: Inicializar e validar Terraform
+      - name: Inicializar e validar Terraform do Lab 1
         run: |
-          terraform init -backend=false
+          terraform init -backend=false -input=false
           terraform validate
+
+      - name: Inicializar e validar Terraform do Lab 2
+        run: |
+          terraform -chdir=lab2/terraform init -backend=false -input=false
+          terraform -chdir=lab2/terraform validate
 
       - name: Instalar Ansible e Ansible-Lint
         run: |
-          pip install ansible ansible-lint
+          python -m pip install ansible-core ansible-lint
+          ansible-galaxy collection install -r lab2/ansible/requirements.yml
 
       - name: Validar sintaxe do Playbook Ansible
         run: ansible-playbook --syntax-check configurar_web.yml
+
+      - name: Validar sintaxe do playbook do Lab 2
+        run: ansible-playbook --syntax-check lab2/ansible/site.yml

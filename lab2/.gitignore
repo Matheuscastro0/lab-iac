@@ -1,0 +1,17 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfvars
+tfplan
+*.tfplan
+estado/
+*.log
+
+# Ansible
+*.retry
+.ansible/
+
+# Gerados pelo Terraform
+ansible/inventory.yml
+ansible/.keys/

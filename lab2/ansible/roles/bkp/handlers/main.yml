@@ -1,0 +1,5 @@
+---
+- name: Reiniciar o rsync
+  ansible.builtin.service:
+    name: rsync
+    state: restarted

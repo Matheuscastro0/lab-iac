@@ -1,0 +1,19 @@
+resource "docker_image" "alpine" {
+  name         = "alpine:3.20"
+  keep_locally = true
+}
+
+resource "docker_container" "legado" {
+  name    = "legado-01"
+  image   = docker_image.alpine.image_id
+  command = ["sleep", "infinity"]
+
+  networks_advanced {
+    name = data.docker_network.lab.name
+  }
+}
+
+import {
+  to = docker_container.legado
+  id = "COLE_AQUI_O_ID_DO_CONTAINER"
+}

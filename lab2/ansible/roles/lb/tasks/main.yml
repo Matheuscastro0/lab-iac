@@ -1,0 +1,22 @@
+---
+- name: Instalar o HAProxy
+  ansible.builtin.apt:
+    name: haproxy
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Gerar a configuração a partir do grupo web
+  ansible.builtin.template:
+    src: haproxy.cfg.j2
+    dest: /etc/haproxy/haproxy.cfg
+    owner: root
+    group: root
+    mode: "0644"
+    validate: haproxy -c -f %s
+  notify: Recarregar o HAProxy
+
+- name: Garantir que o HAProxy esteja iniciado
+  ansible.builtin.service:
+    name: haproxy
+    state: started

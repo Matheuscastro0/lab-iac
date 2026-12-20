@@ -1,0 +1,13 @@
+#!/bin/bash
+# Gerado pelo Ansible. Não edite à mão.
+set -euo pipefail
+
+DEST=/var/backups/pg
+STAMP=$(date +%F-%H%M)
+mkdir -p "$DEST"
+
+sudo -u postgres pg_dump {{ db_name }} | gzip > "$DEST/{{ db_name }}-$STAMP.sql.gz"
+rsync -a --password-file=/etc/rsync-backup.pass "$DEST/" rsync://backup@bkp-01/pgdumps/
+find "$DEST" -type f -mtime +7 -delete
+
+echo "backup concluído: $STAMP"

@@ -1,0 +1,5 @@
+---
+- name: Reiniciar o PostgreSQL
+  ansible.builtin.service:
+    name: postgresql
+    state: restarted

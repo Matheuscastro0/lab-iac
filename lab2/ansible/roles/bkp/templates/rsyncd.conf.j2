@@ -1,0 +1,10 @@
+uid = root
+gid = root
+use chroot = no
+max connections = 4
+
+[pgdumps]
+    path = /srv/backups
+    read only = no
+    auth users = backup
+    secrets file = /etc/rsyncd.secrets

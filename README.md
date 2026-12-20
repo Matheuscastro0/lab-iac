@@ -2,6 +2,8 @@
 
 Este laboratório usa Terraform para criar um contêiner Docker e Ansible para instalar e configurar o Nginx dentro dele.
 
+O **Lab 1** continua sendo a introdução de um único servidor. O **Lab 2**, na pasta `lab2/`, amplia a prática para uma mini produção com nove nós e um Vault, conectados à rede Docker `lab2-net` já criada pelo workbench.
+
 ## Pré-requisitos
 
 - Docker em execução e acessível ao Terraform.
@@ -44,6 +46,52 @@ Para remover os recursos criados:
 ```bash
 terraform destroy
 ```
+
+## Lab 2: mini produção
+
+O Lab 2 pratica Terraform com módulos, `for_each`, variáveis, validações, state e segredos; e Ansible com roles, inventário gerado, atualização gradual e idempotência. O ambiente inclui:
+
+- Nove máquinas Ubuntu: bastion, balanceador, três servidores web, PostgreSQL, Redis, monitoramento e backup.
+- Um container Vault para guardar as senhas geradas pelo Terraform. São dez containers no total.
+- A rede bridge privada `lab2-net`, reutilizada pelo Terraform para comunicação entre os containers.
+- HAProxy, Prometheus e Node Exporter, além de backups diários do PostgreSQL para o servidor de backup.
+
+Inicie o workbench para que a rede `lab2-net` exista e execute os comandos abaixo no terminal Linux, que deve ter acesso ao socket do Docker:
+
+```bash
+cd /workspace/lab-iac/lab2/terraform
+terraform init
+terraform fmt -check -recursive
+terraform validate
+terraform plan
+terraform apply
+```
+
+Configure os nove nós com Ansible:
+
+```bash
+cd /workspace/lab-iac/lab2/ansible
+ansible-galaxy collection install -r requirements.yml
+ansible-playbook -i inventory.yml site.yml
+```
+
+As páginas publicadas pelo laboratório ficam disponíveis apenas no computador local:
+
+| Serviço | Endereço |
+|---|---|
+| Aplicação via HAProxy | [http://localhost:8081](http://localhost:8081) |
+| Estatísticas do HAProxy | [http://localhost:8404](http://localhost:8404) |
+| Prometheus | [http://localhost:9090](http://localhost:9090) |
+| Vault de desenvolvimento | [http://localhost:8200](http://localhost:8200) |
+
+O Vault usa o token de desenvolvimento `root`. Ele e as credenciais do exercício são apenas para estudo; não reutilize esses valores em produção. O state do Terraform pode conter segredos: mantenha-o local e nunca o versione. Para encerrar e remover o ambiente:
+
+```bash
+cd /workspace/lab-iac/lab2/terraform
+terraform destroy
+```
+
+O Lab 2 consome mais memória e espaço em disco que o Lab 1. Em computadores com recursos limitados, execute apenas um laboratório por vez.
 
 ## Arquivos principais
 

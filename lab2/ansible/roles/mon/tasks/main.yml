@@ -1,0 +1,29 @@
+---
+- name: Instalar o Prometheus
+  ansible.builtin.apt:
+    name: prometheus
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Permitir acesso ao Prometheus pela rede do laboratório
+  ansible.builtin.lineinfile:
+    path: /etc/default/prometheus
+    regexp: "^ARGS="
+    line: 'ARGS="--web.listen-address=0.0.0.0:9090"'
+  notify: Reiniciar o Prometheus
+
+- name: Gerar a lista de alvos a partir do inventário
+  ansible.builtin.template:
+    src: prometheus.yml.j2
+    dest: /etc/prometheus/prometheus.yml
+    owner: root
+    group: root
+    mode: "0644"
+    validate: promtool check config %s
+  notify: Reiniciar o Prometheus
+
+- name: Garantir que o Prometheus esteja iniciado
+  ansible.builtin.service:
+    name: prometheus
+    state: started
