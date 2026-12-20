@@ -9,6 +9,18 @@ O **Lab 1** continua sendo a introdução de um único servidor. O **Lab 2**, na
 - Docker em execução e acessível ao Terraform.
 - Terraform instalado.
 - Ansible instalado no ambiente de onde o playbook será executado.
+- Para o Lab 2 com o workbench do curso, inicie o pacote `iac-lab-tutor` primeiro: ele fornece o terminal Linux, o socket do Docker e a rede existente `lab2-net`.
+
+## Acrescentar o Lab 2 a uma cópia existente do Lab 1
+
+O Lab 2 fica na pasta `lab2/`; os arquivos do Lab1 (`main.tf`, `hosts.ini` e `configurar_web.yml`) continuam na raiz.
+
+1. Faça uma cópia de segurança da pasta do Lab1.
+2. Baixe o ZIP da branch `main` deste repositório pelo botão **Code > Download ZIP**.
+3. Extraia o ZIP em uma pasta temporária. O GitHub normalmente cria uma pasta chamada `lab-iac-main`.
+4. Copie **o conteúdo de `lab-iac-main`** para a pasta existente que já contém o `main.tf` do Lab1. Mescle as pastas; não coloque `lab-iac-main` dentro da pasta do projeto.
+5. Mantenha os arquivos do Lab1. O conteúdo novo `lab2/` é adicionado ao lado deles. Se você personalizou arquivos existentes, compare o conteúdo antes de aceitar a substituição.
+6. Para executar o Lab2 pelo workbench, extraia/atualize também o pacote do tutorial conforme as instruções do README local e inicie-o com `iniciar.bat`. Não é necessário criar ou alterar manualmente a rede `lab2-net`.
 
 ## Recursos criados
 
@@ -92,6 +104,10 @@ terraform destroy
 ```
 
 O Lab 2 consome mais memória e espaço em disco que o Lab 1. Em computadores com recursos limitados, execute apenas um laboratório por vez.
+
+## Validação e limitações conhecidas
+
+O código passou por formatação e validação do Terraform, `plan` sem `apply` e verificação sintática do Ansible. A criação real das máquinas e a execução completa dos playbooks ainda precisam ser verificadas no Docker Desktop. Como os nós Ubuntu rodam em containers sem systemd, a inicialização de serviços pode exigir ajustes; valide também o primeiro acesso ao Vault e a leitura dos segredos pelo Ansible. Trate o Lab2 como ambiente de estudo, não de produção.
 
 ## Arquivos principais
 
