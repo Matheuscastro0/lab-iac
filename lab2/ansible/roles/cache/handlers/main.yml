@@ -1,0 +1,5 @@
+---
+- name: Reiniciar o Redis
+  ansible.builtin.service:
+    name: redis-server
+    state: restarted

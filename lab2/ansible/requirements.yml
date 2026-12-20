@@ -1,0 +1,5 @@
+---
+collections:
+  - name: community.postgresql
+  - name: community.hashi_vault
+    version: 6.2.0

@@ -1,0 +1,5 @@
+---
+# O sshd roda direto (sem systemd), então recarregamos enviando HUP ao processo principal.
+- name: Recarregar o SSH
+  ansible.builtin.shell: kill -HUP "$(cat /run/sshd.pid)"
+  changed_when: true

@@ -1,0 +1,9 @@
+%{ for name in nodes ~}
+Host ${name}
+  HostName ${name}
+  User root
+  IdentityFile ${key}
+  StrictHostKeyChecking no
+  UserKnownHostsFile /dev/null
+
+%{ endfor ~}

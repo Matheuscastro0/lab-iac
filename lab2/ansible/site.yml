@@ -1,0 +1,43 @@
+---
+- name: Baseline em todas as máquinas
+  hosts: all
+  roles:
+    - role: base
+      tags: [base]
+
+- name: Servidores web (atualização gradual, uma máquina por vez)
+  hosts: web
+  serial: 1
+  roles:
+    - role: web
+      tags: [web]
+
+- name: Balanceador de carga
+  hosts: lb
+  roles:
+    - role: lb
+      tags: [lb]
+
+- name: Servidor de backup
+  hosts: bkp
+  roles:
+    - role: bkp
+      tags: [bkp]
+
+- name: Banco de dados
+  hosts: db
+  roles:
+    - role: db
+      tags: [db]
+
+- name: Cache
+  hosts: cache
+  roles:
+    - role: cache
+      tags: [cache]
+
+- name: Monitoramento
+  hosts: mon
+  roles:
+    - role: mon
+      tags: [mon]

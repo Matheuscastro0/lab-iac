@@ -1,0 +1,29 @@
+---
+- name: Instalar o Nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Configurar o site padrão com endpoint de saúde
+  ansible.builtin.template:
+    src: default.conf.j2
+    dest: /etc/nginx/sites-available/default
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Recarregar o Nginx
+
+- name: Publicar a página que identifica a máquina
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /var/www/html/index.html
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Garantir que o Nginx esteja iniciado
+  ansible.builtin.service:
+    name: nginx
+    state: started

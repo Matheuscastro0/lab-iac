@@ -1,0 +1,27 @@
+---
+- name: Instalar o Redis
+  ansible.builtin.apt:
+    name: redis-server
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Escutar na rede do laboratório
+  ansible.builtin.lineinfile:
+    path: /etc/redis/redis.conf
+    regexp: "^bind "
+    line: "bind 0.0.0.0"
+  notify: Reiniciar o Redis
+
+- name: Exigir senha de acesso
+  ansible.builtin.lineinfile:
+    path: /etc/redis/redis.conf
+    regexp: "^#? ?requirepass "
+    line: "requirepass {{ redis_password }}"
+  no_log: true
+  notify: Reiniciar o Redis
+
+- name: Garantir que o Redis esteja iniciado
+  ansible.builtin.service:
+    name: redis-server
+    state: started

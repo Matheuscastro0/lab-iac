@@ -1,0 +1,5 @@
+---
+- name: Recarregar o Nginx
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded

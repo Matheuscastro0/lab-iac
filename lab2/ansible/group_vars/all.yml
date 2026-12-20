@@ -1,0 +1,9 @@
+---
+postgres_version: 14
+db_name: appdb
+db_user: appuser
+
+# Os segredos vêm do Vault (gravados pelo Terraform). Nada de senha em texto no repositório.
+db_password: "{{ lookup('community.hashi_vault.vault_kv2_get', 'lab2/db', engine_mount_point='secret').secret.password }}"
+redis_password: "{{ lookup('community.hashi_vault.vault_kv2_get', 'lab2/redis', engine_mount_point='secret').secret.password }}"
+backup_password: "{{ lookup('community.hashi_vault.vault_kv2_get', 'lab2/backup', engine_mount_point='secret').secret.password }}"

@@ -1,0 +1,39 @@
+---
+- name: Criar a pasta de backups
+  ansible.builtin.file:
+    path: /srv/backups
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Configurar o módulo pgdumps do rsync
+  ansible.builtin.template:
+    src: rsyncd.conf.j2
+    dest: /etc/rsyncd.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reiniciar o rsync
+
+- name: Cadastrar o usuário de backup
+  ansible.builtin.copy:
+    content: "backup:{{ backup_password }}\n"
+    dest: /etc/rsyncd.secrets
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  notify: Reiniciar o rsync
+
+- name: Habilitar o serviço rsync
+  ansible.builtin.lineinfile:
+    path: /etc/default/rsync
+    regexp: "^RSYNC_ENABLE="
+    line: "RSYNC_ENABLE=true"
+  notify: Reiniciar o rsync
+
+- name: Garantir que o rsync esteja iniciado
+  ansible.builtin.service:
+    name: rsync
+    state: started

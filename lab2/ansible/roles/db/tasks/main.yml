@@ -1,0 +1,75 @@
+---
+- name: Instalar PostgreSQL e dependências do Ansible
+  ansible.builtin.apt:
+    name:
+      - postgresql
+      - postgresql-contrib
+      - python3-psycopg2
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Escutar em todas as interfaces da rede do laboratório
+  ansible.builtin.lineinfile:
+    path: "/etc/postgresql/{{ postgres_version }}/main/postgresql.conf"
+    regexp: "^#?listen_addresses"
+    line: "listen_addresses = '*'"
+  notify: Reiniciar o PostgreSQL
+
+- name: Permitir que a aplicação acesse o banco
+  ansible.builtin.lineinfile:
+    path: "/etc/postgresql/{{ postgres_version }}/main/pg_hba.conf"
+    line: "host {{ db_name }} {{ db_user }} 0.0.0.0/0 scram-sha-256"
+  notify: Reiniciar o PostgreSQL
+
+- name: Garantir que o PostgreSQL esteja iniciado
+  ansible.builtin.service:
+    name: postgresql
+    state: started
+
+- name: Aplicar as mudanças de configuração agora
+  ansible.builtin.meta: flush_handlers
+
+- name: Criar o usuário da aplicação
+  community.postgresql.postgresql_user:
+    name: "{{ db_user }}"
+    password: "{{ db_password }}"
+  become: true
+  become_user: postgres
+  no_log: true
+
+- name: Criar o banco da aplicação
+  community.postgresql.postgresql_db:
+    name: "{{ db_name }}"
+    owner: "{{ db_user }}"
+  become: true
+  become_user: postgres
+
+- name: Guardar a senha de acesso ao servidor de backup
+  ansible.builtin.copy:
+    content: "{{ backup_password }}\n"
+    dest: /etc/rsync-backup.pass
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: Instalar o script de backup
+  ansible.builtin.template:
+    src: pg-backup.sh.j2
+    dest: /usr/local/bin/pg-backup.sh
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Agendar o backup diário às 02:30
+  ansible.builtin.cron:
+    name: backup do banco
+    minute: "30"
+    hour: "2"
+    job: /usr/local/bin/pg-backup.sh >> /var/log/pg-backup.log 2>&1
+
+- name: Garantir que o cron esteja iniciado
+  ansible.builtin.service:
+    name: cron
+    state: started
